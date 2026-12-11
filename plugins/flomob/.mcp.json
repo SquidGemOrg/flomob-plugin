@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "flomob": {
+      "type": "http",
+      "url": "https://api.flomob.com/mcp"
+    }
+  }
+}

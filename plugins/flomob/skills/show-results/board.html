@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flomob</title>
+<style>
+  :root { --bg:#0b0b0e; --panel:#16161b; --line:#2a2a32; --text:#f4f4f6; --muted:#9a9aa6; --pink:#ff3ea5; --green:#3ddc84; --amber:#ffb020; --red:#ff5a5a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  main { max-width:1180px; margin:0 auto; padding:40px 24px 64px; }
+  header { margin-bottom:28px; }
+  .brand { color:var(--pink); font-weight:700; letter-spacing:.08em; font-size:12px; text-transform:uppercase; }
+  h1 { margin:6px 0 4px; font-size:30px; line-height:1.2; }
+  .sub, .note, .muted { color:var(--muted); }
+  .expiry { margin-top:10px; font-size:13px; color:var(--muted); }
+  section { margin-top:36px; }
+  h2 { font-size:19px; margin:0 0 4px; }
+  .note { margin:0 0 14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:14px; }
+  .grid.wide { grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+  .card img, .card video { width:100%; display:block; background:#000; aspect-ratio:9/16; object-fit:contain; }
+  .card.landscape img, .card.landscape video { aspect-ratio:16/9; }
+  .card .body { padding:10px 12px 12px; display:flex; flex-direction:column; gap:4px; }
+  .card .game { font-weight:600; font-size:14px; }
+  .card .caption { color:var(--muted); font-size:13px; }
+  .card a { color:var(--pink); text-decoration:none; font-size:13px; }
+  .card a:hover { text-decoration:underline; }
+  .tag { display:inline-block; font-size:11px; padding:2px 8px; border-radius:99px; background:#24242c; color:var(--muted); margin-right:4px; }
+  .stats { display:flex; flex-wrap:wrap; gap:12px; }
+  .stat { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; min-width:140px; }
+  .stat .v { font-size:24px; font-weight:700; }
+  .stat .l { color:var(--muted); font-size:13px; }
+  .bars { display:flex; flex-direction:column; gap:10px; max-width:760px; }
+  .bar .top { display:flex; justify-content:space-between; gap:12px; font-size:14px; }
+  .bar .track { height:10px; background:#24242c; border-radius:99px; margin-top:4px; overflow:hidden; }
+  .bar .fill { height:100%; background:var(--pink); border-radius:99px; }
+  .bar .bnote { color:var(--muted); font-size:13px; margin-top:3px; }
+  .quotes { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px; }
+  .quote { background:var(--panel); border-left:3px solid var(--pink); border-radius:10px; padding:12px 14px; }
+  .quote .who { color:var(--muted); font-size:12px; margin-top:6px; }
+  .review { display:grid; grid-template-columns:minmax(220px, 320px) 1fr; gap:28px; align-items:start; }
+  .shot img { width:100%; border-radius:16px; border:1px solid var(--line); }
+  .score { display:flex; align-items:center; gap:18px; }
+  .dial { width:96px; height:96px; border-radius:50%; display:grid; place-items:center; font-size:30px; font-weight:800; }
+  .band { font-size:20px; font-weight:700; }
+  .dims { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-top:18px; }
+  .dim { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .dim .n { font-size:12px; color:var(--muted); }
+  .pips { display:flex; gap:3px; margin-top:6px; }
+  .pip { flex:1; height:6px; border-radius:3px; background:#2c2c35; }
+  .review h2 { margin-top:24px; }
+  .fixes { display:flex; flex-direction:column; gap:10px; margin-top:20px; }
+  .fix { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .sev { font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; margin-right:6px; }
+  .sev.Blocker { background:var(--red); color:#000; } .sev.Major { background:var(--amber); color:#000; }
+  .sev.Minor { background:#3a3a46; } .sev.Polish { background:#2a2a32; color:var(--muted); }
+  footer { margin-top:48px; color:var(--muted); font-size:12px; }
+  @media (max-width:720px) { .review { grid-template-columns:1fr; } .dims { grid-template-columns:repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script id="board" type="application/json">{"title": "No results yet"}</script>
+<script>
+(function () {
+  const data = JSON.parse(document.getElementById("board").textContent);
+  const app = document.getElementById("app");
+  const safeUrl = (url) => typeof url === "string" && /^(https:\/\/|\.\.?\/|[\w.-]+\.(png|jpe?g|webp|gif)$)/i.test(url) ? url : null;
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+  function link(url, text) {
+    const href = safeUrl(url);
+    if (!href) return el("span", "muted", text);
+    const a = el("a", null, text);
+    a.href = href; a.target = "_blank"; a.rel = "noopener";
+    return a;
+  }
+  function card(item) {
+    const c = el("div", "card" + (String(item.orientation).toLowerCase() === "landscape" ? " landscape" : ""));
+    const media = safeUrl(item.video_url) || safeUrl(item.image_url);
+    if (media) {
+      const m = item.video_url ? el("video") : el("img");
+      m.src = media; m.loading = "lazy";
+      if (item.video_url) { m.muted = true; m.loop = true; m.autoplay = true; m.playsInline = true; }
+      else { m.alt = item.caption || item.game || ""; }
+      c.append(m);
+    }
+    const body = el("div", "body");
+    if (item.tags) { const t = el("div"); item.tags.forEach((tag) => t.append(el("span", "tag", tag))); body.append(t); }
+    if (item.game) body.append(el("div", "game", item.game));
+    if (item.title) body.append(el("div", "game", item.title));
+    if (item.caption) body.append(el("div", "caption", item.caption));
+    if (item.flomob_url || item.url) body.append(link(item.flomob_url || item.url, item.link_text || (item.flomob_url ? "Open in Flomob" : "Read more")));
+    if (item.credit) body.append(el("div", "caption", item.credit));
+    c.append(body);
+    return c;
+  }
+  function bars(list) {
+    const box = el("div", "bars");
+    const max = Math.max(1, ...list.map((b) => Number(b.value) || 0));
+    list.forEach((b) => {
+      const row = el("div", "bar"), top = el("div", "top");
+      top.append(el("span", null, b.label), el("span", "muted", b.value));
+      const track = el("div", "track"), fill = el("div", "fill");
+      fill.style.width = (100 * (Number(b.value) || 0) / max) + "%";
+      track.append(fill); row.append(top, track);
+      if (b.note) row.append(el("div", "bnote", b.note));
+      box.append(row);
+    });
+    return box;
+  }
+  function stats(list) {
+    const box = el("div", "stats");
+    list.forEach((s) => { const n = el("div", "stat"); n.append(el("div", "v", s.value), el("div", "l", s.label)); box.append(n); });
+    return box;
+  }
+  function quotes(list) {
+    const box = el("div", "quotes");
+    list.forEach((q) => { const n = el("div", "quote"); n.append(el("div", null, q.text)); if (q.who) n.append(el("div", "who", q.who)); box.append(n); });
+    return box;
+  }
+  function review(r) {
+    const box = el("div", "review");
+    const shot = el("div", "shot");
+    const src = safeUrl(r.screen_image);
+    if (src) { const img = el("img"); img.src = src; img.alt = "The reviewed screen"; shot.append(img); }
+    const right = el("div");
+    const colour = r.score >= 85 ? "var(--green)" : r.score >= 70 ? "#8bd450" : r.score >= 50 ? "var(--amber)" : "var(--red)";
+    const score = el("div", "score"), dial = el("div", "dial", r.score);
+    dial.style.background = "conic-gradient(" + colour + " " + (r.score * 3.6) + "deg, #24242c 0)";
+    dial.style.boxShadow = "inset 0 0 0 10px var(--bg)";
+    const words = el("div"); words.append(el("div", "band", r.band), el("div", "muted", r.verdict));
+    score.append(dial, words); right.append(score);
+    if (r.since_last) right.append(el("p", "muted", "Since last review: " + r.since_last));
+    if (r.dimensions) {
+      const dims = el("div", "dims");
+      r.dimensions.forEach((d) => {
+        const n = el("div", "dim"); n.append(el("div", "n", d.code + " · " + d.name));
+        const pips = el("div", "pips");
+        for (let i = 0; i < 4; i++) { const p = el("div", "pip"); if (i < d.score) p.style.background = d.score <= 1 ? "var(--red)" : d.score === 2 ? "var(--amber)" : "var(--green)"; pips.append(p); }
+        n.append(pips); dims.append(n);
+      });
+      right.append(dims);
+    }
+    if (r.fixes) {
+      right.append(el("h2", null, "Fix first"));
+      const fixes = el("div", "fixes");
+      r.fixes.forEach((f) => {
+        const n = el("div", "fix"), head = el("div");
+        head.append(el("span", "sev " + f.severity, f.severity), el("strong", null, f.rule + " · " + f.where));
+        n.append(head, el("div", null, f.fix)); fixes.append(n);
+      });
+      right.append(fixes);
+    }
+    box.append(shot, right);
+    return box;
+  }
+  document.title = (data.title || "Results") + " · Flomob";
+  const head = el("header");
+  head.append(el("div", "brand", "Flomob"), el("h1", null, data.title), el("div", "sub", data.subtitle));
+  if (data.expires_at) head.append(el("div", "expiry", "Images load until " + new Date(data.expires_at).toLocaleTimeString() + ". Run the command again for fresh ones."));
+  app.append(head);
+  if (data.review) { const s = el("section"); s.append(review(data.review)); app.append(s); }
+  (data.sections || []).forEach((sec) => {
+    const s = el("section");
+    if (sec.heading) s.append(el("h2", null, sec.heading));
+    if (sec.note) s.append(el("p", "note", sec.note));
+    if (sec.stats) s.append(stats(sec.stats));
+    if (sec.bars) s.append(bars(sec.bars));
+    if (sec.quotes) s.append(quotes(sec.quotes));
+    if (sec.items) { const g = el("div", "grid" + (sec.layout === "wide" ? " wide" : "")); sec.items.forEach((i) => g.append(card(i))); s.append(g); }
+    app.append(s);
+  });
+  app.append(el("footer", null, "Screens and data via Flomob · flomob.com"));
+})();
+</script>
+</body>
+</html>

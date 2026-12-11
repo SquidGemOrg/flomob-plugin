@@ -1,0 +1,21 @@
+{
+  "name": "flomob",
+  "version": "0.5.0",
+  "description": "Design reviews, inspiration, live ops updates and player reviews for mobile games, from Flomob's library of real game UI.",
+  "author": {
+    "name": "Flomob",
+    "url": "https://flomob.com"
+  },
+  "homepage": "https://flomob.com/mcp",
+  "license": "MIT",
+  "keywords": [
+    "game-ui",
+    "mobile-games",
+    "design-review",
+    "ux",
+    "live-ops",
+    "inspiration"
+  ],
+  "privacyPolicyUrl": "https://flomob.com/privacy",
+  "icon": ".claude-plugin/icon.png"
+}

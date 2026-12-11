@@ -1,0 +1,15 @@
+{
+  "name": "flomob",
+  "owner": { "name": "Flomob", "url": "https://flomob.com" },
+  "metadata": {
+    "description": "Flomob's plugins for mobile game developers."
+  },
+  "plugins": [
+    {
+      "name": "flomob",
+      "source": "./plugins/flomob",
+      "description": "Design reviews, inspiration, live ops updates and player reviews for mobile games, from Flomob's library of real game UI.",
+      "category": "design"
+    }
+  ]
+}
