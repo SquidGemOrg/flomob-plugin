@@ -41,5 +41,7 @@ The prefix is optional when no other command has the same name:
 ## Privacy
 
 Your designs, `GAME.md`, saved reviews and `.flomob/ignore.md` stay in your
-project. Flomob's tools only receive names (screen types, genres, games).
+project. Flomob's tools only receive names (screen types, genres, games), your
+search text and the plugin's version. We record which tools are used and what is
+searched for, to improve them.
 See https://flomob.com/privacy.

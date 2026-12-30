@@ -2,7 +2,10 @@
   "mcpServers": {
     "flomob": {
       "type": "http",
-      "url": "https://api.flomob.com/mcp"
+      "url": "https://api.flomob.com/mcp",
+      "headers": {
+        "X-Flomob-Plugin": "0.6.0"
+      }
     }
   }
 }
